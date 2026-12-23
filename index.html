@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Donna</title>
+<meta name="description" content="Apunta tareas por voz y consulta tus pendientes y planes.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#bfe3ee">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#123341">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<section id="login" hidden>
+  <form>
+    <h1>Donna</h1>
+    <p class="muted">Entra con el mismo correo y contraseña que en Buffet. Solo te lo pide una vez.</p>
+    <input name="email" type="email" autocomplete="username" placeholder="Correo" aria-label="Correo" required>
+    <input name="password" type="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña" required>
+    <button class="send" type="submit">Entrar</button>
+    <p class="muted" id="lmsg" role="status"></p>
+  </form>
+</section>
+<div id="app" hidden>
+  <header class="top"><div class="wrap">
+    <div class="fila"><h1>Donna</h1><a class="hablar" href="https://claude.ai/artifact/3qis6hAwBfFJwrDgiC7aCj" target="_blank" rel="noopener">Hablar con Donna</a></div>
+    <nav class="tabs" role="tablist" aria-label="Vistas">
+      <button type="button" class="tab" role="tab" data-v="voz" aria-selected="true">Apuntar</button>
+      <button type="button" class="tab" role="tab" data-v="pend" aria-selected="false">Mis pendientes</button>
+      <button type="button" class="tab" role="tab" data-v="planes" aria-selected="false">Planes</button>
+    </nav>
+    <p class="muted" id="estado">Cargando tus tareas…</p>
+  </div></header>
+  <section class="wrap props" id="props" hidden aria-label="Propuestas de Donna"></section>
+  <section class="voz" id="voz">
+    <button type="button" id="mic" aria-label="Hablar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <div id="oido" role="status">Toca y dime qué tienes que hacer</div>
+  </section>
+  <main class="wrap" id="chat"></main>
+  <main class="wrap" id="pend" hidden></main>
+  <main class="wrap" id="planes" hidden></main>
+  <form class="wrap bar" id="f">
+    <textarea id="txt" rows="1" placeholder="O escríbelo…" aria-label="Escribe una tarea"></textarea>
+    <button class="send" type="submit">Apuntar</button>
+  </form>
+</div>
+<script src="vendor/supabase-2.119.0.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
