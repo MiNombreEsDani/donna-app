@@ -1,6 +1,6 @@
 // Service worker: permite instalar la app y abrirla sin conexión.
 // Los datos siempre se piden en directo a Supabase (no se guardan aquí).
-const VERSION = 'donna-v2';
+const VERSION = 'donna-v3';
 const ARCHIVOS = ['./', 'index.html', 'styles.css', 'app.js', 'frases.js', 'config.js', 'vendor/supabase-2.119.0.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/badge-96.png'];
 

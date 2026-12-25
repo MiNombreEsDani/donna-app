@@ -2,6 +2,8 @@
 // Los datos viven en Supabase y solo los ve el usuario de Dani (reglas RLS). Aquí no hay IA.
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 import { entender } from './frases.js';
+// Se mira antes de crear el cliente, que borra el # de la dirección al leerlo
+const HASH = new URLSearchParams(location.hash.slice(1)); let recupera = HASH.get('type') === 'recovery';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const CLAUDE = 'https://claude.ai/artifact/3qis6hAwBfFJwrDgiC7aCj';
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -274,12 +276,20 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 
 /* ---------- Acceso ---------- */
 let sesion = false;
-function entra(si) { $('login').hidden = si; $('app').hidden = !si; if (si && !sesion) { sesion = true; refresca(); avisos(); const q = new URLSearchParams(location.search); if (q.size) history.replaceState(null, '', './'); if (q.has('voz')) escucha(); else if (q.get('tarea')) abreTarea(q.get('tarea')); } if (!si) sesion = false; }
+function entra(si) { if (si && recupera) { $('login').hidden = $('app').hidden = true; $('nueva').hidden = false; return; } $('nueva').hidden = true; $('login').hidden = si; $('app').hidden = !si; if (si && !sesion) { sesion = true; refresca(); avisos(); const q = new URLSearchParams(location.search); if (q.size) history.replaceState(null, '', './'); if (q.has('voz')) escucha(); else if (q.get('tarea')) abreTarea(q.get('tarea')); } if (!si) sesion = false; }
 function refresca() { vaciar().catch(() => {}).finally(() => { estado(); propuestas(); }); }
 $('login').querySelector('form').addEventListener('submit', async e => { e.preventDefault(); const f = new FormData(e.target), b = e.target.querySelector('button'), m = $('lmsg'); b.disabled = true; m.textContent = 'Entrando…';
   const { error } = await sb.auth.signInWithPassword({ email: String(f.get('email')).trim(), password: f.get('password') }).catch(error => ({ error })); b.disabled = false;
   m.textContent = !error ? '' : /invalid login/i.test(error.message) ? 'El correo o la contraseña no son correctos.' : 'No he podido entrar. Comprueba la conexión y prueba otra vez.'; });
-sb.auth.onAuthStateChange((_e, s) => setTimeout(() => entra(!!s), 0));
+$('olvido').addEventListener('click', async e => { const m = $('lmsg'), correo = $('login').querySelector('[name=email]').value.trim(); if (!correo) { m.textContent = 'Escribe arriba tu correo y vuelve a pulsar.'; return; }
+  e.target.disabled = true; m.textContent = 'Enviando…'; const { error } = await sb.auth.resetPasswordForEmail(correo, { redirectTo: location.origin + location.pathname }).catch(error => ({ error })); e.target.disabled = false;
+  m.textContent = !error ? 'Te he enviado un correo con un enlace para elegir una contraseña nueva. Ábrelo en este móvil. Si no llega en unos minutos, mira en spam.' : /rate limit|security purposes/i.test(error.message) ? 'Demasiados intentos seguidos. Espera un rato y prueba otra vez.' : 'No he podido enviarlo. Comprueba la conexión y prueba otra vez.'; });
+$('nueva').querySelector('form').addEventListener('submit', async e => { e.preventDefault(); const f = new FormData(e.target), m = $('nmsg'), b = e.target.querySelector('button'); if (f.get('p1') !== f.get('p2')) { m.textContent = 'Las dos contraseñas no coinciden.'; return; }
+  b.disabled = true; m.textContent = 'Guardando…'; const { error } = await sb.auth.updateUser({ password: f.get('p1') }).catch(error => ({ error })); b.disabled = false;
+  if (error && !/different from the old/i.test(error.message)) { m.textContent = /weak|at least|should contain/i.test(error.message) ? 'Es demasiado sencilla: prueba con una más larga, con letras y números.' : 'No he podido guardarla. Prueba otra vez.'; return; }
+  recupera = false; e.target.reset(); m.textContent = ''; entra(true); tost('Contraseña guardada'); });
+sb.auth.onAuthStateChange((ev, s) => { if (ev === 'PASSWORD_RECOVERY') recupera = true; if (s) $('nueva').querySelector('[name=username]').value = s.user?.email || ''; setTimeout(() => entra(!!s), 0); });
+if (HASH.has('error')) { history.replaceState(null, '', location.pathname); $('lmsg').textContent = 'Ese enlace ya no vale: caduca pronto y solo sirve una vez. Pide otro.'; }
 document.addEventListener('visibilitychange', () => { if (document.hidden) para(); else if (sesion) { refresca(); if (!$('pend').hidden && !$('pend').querySelector('.det')) listaPend(); } });
 window.addEventListener('online', () => sesion && refresca());
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

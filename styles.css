@@ -134,9 +134,9 @@ body{height:100dvh}
 .bar{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 .nueva{width:100%;flex-wrap:wrap}.nueva>div:first-child{flex:1 1 170px}.nueva .bs{display:flex;gap:8px}
 .nueva.espera{border-left-color:#e8a33b}
-#login{flex:1;display:grid;place-items:center;padding:20px}#login form{width:min(100%,360px);display:flex;flex-direction:column;gap:12px}
-#login h1{margin:0;font-size:40px}#login input{min-height:50px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
-#login .send{min-height:50px}
+#login,#nueva{flex:1;display:grid;place-items:center;padding:20px}#login form,#nueva form{width:min(100%,360px);display:flex;flex-direction:column;gap:12px}
+#login h1,#nueva h1{margin:0;font-size:40px}#login input,#nueva input{min-height:50px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+#login .send,#nueva .send{min-height:50px}
 .salir{border:0;background:none;color:var(--soft);text-decoration:underline;min-height:40px;padding:0}
 #app{flex:1;min-height:0;display:flex;flex-direction:column}
 .avis{width:100%;min-height:46px;margin-top:12px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px}

@@ -17,11 +17,23 @@
 <section id="login" hidden>
   <form>
     <h1>Donna</h1>
-    <p class="muted">Entra con el mismo correo y contraseña que en Buffet. Solo te lo pide una vez.</p>
+    <p class="muted">Entra con tu correo y contraseña. Solo te lo pide una vez.</p>
     <input name="email" type="email" autocomplete="username" placeholder="Correo" aria-label="Correo" required>
     <input name="password" type="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña" required>
     <button class="send" type="submit">Entrar</button>
+    <button class="salir" type="button" id="olvido">He olvidado mi contraseña</button>
     <p class="muted" id="lmsg" role="status"></p>
+  </form>
+</section>
+<section id="nueva" hidden>
+  <form>
+    <h1>Donna</h1>
+    <p class="muted">Elige tu contraseña nueva. Será la misma para Donna, Buffet y tu app de deporte.</p>
+    <input name="username" type="email" autocomplete="username" aria-label="Correo" readonly>
+    <input name="p1" type="password" autocomplete="new-password" minlength="8" placeholder="Contraseña nueva (mínimo 8)" aria-label="Contraseña nueva" required>
+    <input name="p2" type="password" autocomplete="new-password" minlength="8" placeholder="Repítela" aria-label="Repite la contraseña" required>
+    <button class="send" type="submit">Guardar y entrar</button>
+    <p class="muted" id="nmsg" role="status"></p>
   </form>
 </section>
 <div id="app" hidden>
