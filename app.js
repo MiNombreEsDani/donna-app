@@ -258,9 +258,23 @@ $('f').addEventListener('submit', e => { e.preventDefault(); const t = txt.value
 $('mic').addEventListener('click', escucha);
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => verVista(b.dataset.v)));
 
+/* ---------- Avisos al móvil ---------- */
+const FN = SUPABASE_URL + '/functions/v1/avisar', puedePush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const bytes = b => Uint8Array.from(atob((b + '='.repeat((4 - b.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function suscribe() { const reg = await navigator.serviceWorker.ready; let s = await reg.pushManager.getSubscription();
+  if (!s) { const { clave } = await (await fetch(FN)).json(); s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(clave) }); }
+  bien(await sb.from('push_subs').upsert({ endpoint: s.endpoint, datos: s.toJSON() }, { onConflict: 'endpoint' })); }
+async function avisos() { const b = $('avisos'); if (!puedePush) { b.hidden = true; return; }
+  if (Notification.permission === 'granted') { b.hidden = true; try { await suscribe(); } catch (e) { b.hidden = false; } } else b.hidden = false; }
+$('avisos').addEventListener('click', async e => { const b = e.currentTarget, p = Notification.permission === 'denied' ? 'denied' : await Notification.requestPermission();
+  if (p !== 'granted') { tost('Los avisos están bloqueados. Actívalos en Ajustes del móvil → Aplicaciones → Donna → Notificaciones.', [], 9000); return; }
+  b.disabled = true; try { await suscribe(); b.hidden = true; tost('Avisos activados: los correos importantes te llegarán aquí.'); } catch (x) { tost('No he podido activarlos. Comprueba la conexión y prueba otra vez.'); } b.disabled = false; });
+async function abreTarea(id) { try { tareasVista = await api.tareas(); const t = tareasVista.find(x => x.id === id); verVista('pend', !!t); if (t) detalle(t); } catch (e) { verVista('pend'); } }
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data?.tarea && sesion) abreTarea(e.data.tarea); });
+
 /* ---------- Acceso ---------- */
 let sesion = false;
-function entra(si) { $('login').hidden = si; $('app').hidden = !si; if (si && !sesion) { sesion = true; refresca(); if (new URLSearchParams(location.search).has('voz')) { history.replaceState(null, '', './'); escucha(); } } if (!si) sesion = false; }
+function entra(si) { $('login').hidden = si; $('app').hidden = !si; if (si && !sesion) { sesion = true; refresca(); avisos(); const q = new URLSearchParams(location.search); if (q.size) history.replaceState(null, '', './'); if (q.has('voz')) escucha(); else if (q.get('tarea')) abreTarea(q.get('tarea')); } if (!si) sesion = false; }
 function refresca() { vaciar().catch(() => {}).finally(() => { estado(); propuestas(); }); }
 $('login').querySelector('form').addEventListener('submit', async e => { e.preventDefault(); const f = new FormData(e.target), b = e.target.querySelector('button'), m = $('lmsg'); b.disabled = true; m.textContent = 'Entrando…';
   const { error } = await sb.auth.signInWithPassword({ email: String(f.get('email')).trim(), password: f.get('password') }).catch(error => ({ error })); b.disabled = false;

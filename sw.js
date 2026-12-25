@@ -1,8 +1,8 @@
 // Service worker: permite instalar la app y abrirla sin conexión.
 // Los datos siempre se piden en directo a Supabase (no se guardan aquí).
-const VERSION = 'donna-v1';
+const VERSION = 'donna-v2';
 const ARCHIVOS = ['./', 'index.html', 'styles.css', 'app.js', 'frases.js', 'config.js', 'vendor/supabase-2.119.0.js', 'manifest.webmanifest',
-  'icons/icon-192.png', 'icons/icon-512.png'];
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/badge-96.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
@@ -23,4 +23,18 @@ self.addEventListener('fetch', e => {
       return r;
     }).catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
+});
+
+// Avisos de Donna. Al tocarlos se abre la tarea, con el correo dentro
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.titulo || 'Donna', { body: d.texto || '', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', tag: 'aviso-' + (d.id || Date.now()), vibrate: [120, 60, 120], lang: 'es', data: { tarea: d.tarea || null } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close(); const t = e.notification.data?.tarea;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    const c = cs.find(x => x.url.startsWith(self.registration.scope));
+    if (c) { if (t) c.postMessage({ tarea: t }); return c.focus(); }
+    return self.clients.openWindow(self.registration.scope + (t ? '?tarea=' + encodeURIComponent(t) : ''));
+  }));
 });
